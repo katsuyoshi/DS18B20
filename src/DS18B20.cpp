@@ -28,34 +28,29 @@ void DS18B20::begin() {
         _temperatures[i] = DEVICE_DISCONNECTED_C;
         _channelMap[i] = i;
     }
+
+    // ダミー読み取り (電源投入直後の 85℃ 回避)
+    _device.requestTemperatures();
 }
 
 void DS18B20::measure() {
     if (_count == 0) return;
 
-    // 初回ダミー読み取り (85℃ エラー回避)
-    _device.requestTemperatures();
-    delay(50);
-
-    // 測定回数 (エラー時リトライ用に最低 3 回)
-    int attempts = _repeats < 3 ? 3 : _repeats;
-
-    // buf[sensor][attempt] に全測定値を格納
-    float* buf = new float[_count * attempts];
-    for (int r = 0; r < attempts; r++) {
+    // buf[sensor][repeat] に全測定値を格納
+    float* buf = new float[_count * _repeats];
+    for (int r = 0; r < _repeats; r++) {
         _device.requestTemperatures();
-        delay(50);
         for (int s = 0; s < _count; s++) {
-            buf[s * attempts + r] = _device.getTempCByIndex(s);
+            buf[s * _repeats + r] = _device.getTempCByIndex(s);
         }
     }
 
     // センサーごとにエラー値を除外してメディアン計算
-    float* valid = new float[attempts];
+    float* valid = new float[_repeats];
     for (int s = 0; s < _count; s++) {
         int n = 0;
-        for (int r = 0; r < attempts; r++) {
-            float v = buf[s * attempts + r];
+        for (int r = 0; r < _repeats; r++) {
+            float v = buf[s * _repeats + r];
             if (!isError(v) && v != 85.0f) {
                 valid[n++] = v;
             }
