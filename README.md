@@ -68,11 +68,12 @@ for (int i = 0; i < sensor.count(); i++) {
 ### コンストラクタ
 
 ```cpp
-DS18B20(int pin, int repeats = 1)
+DS18B20(int pin, int repeats = 1, int expectedCount = -1)
 ```
 
 - `pin`: 1-Wire データピンの GPIO 番号
 - `repeats`: メディアン計算用の測定回数 (デフォルト 1 = フィルタなし)
+- `expectedCount`: センサー数を指定 (-1 = 自動検出)。接続不良で検出数が不安定な場合に固定値を指定
 
 ### メソッド
 
